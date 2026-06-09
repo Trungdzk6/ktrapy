@@ -1,0 +1,70 @@
+assets_list = []
+
+def calculate_asset_status(original_price, years_useful, years_depreciated):
+    """Tính toán Giá trị còn lại và Trạng thái khấu hao [cite: 33, 36]"""
+    avg_depreciation = original_price / years_useful
+    remaining_value = original_price - (avg_depreciation * years_depreciated)
+    
+    ratio = years_depreciated / years_useful
+    if years_depreciated == 0:
+        status = 'Mới mua'
+    elif ratio <= 0.3:
+        status = 'Ổn định'
+    elif ratio < 1.0:
+        status = 'Khấu hao nhanh'
+    else:
+        status = 'Hết khấu hao (Chờ thanh lý)'
+        
+    return max(0, remaining_value), status
+
+def print_assets():
+    print('\n========== Danh mục tài sản ==========')
+    if not assets_list:
+        print("Danh sách đang trống!")
+    else:
+        print(f"{'Mã TS':<8} | {'Tên':<15} | {'Giá trị còn lại':<15} | {'Trạng thái':<20}")
+        for ast in assets_list:
+            print(f"{ast['id']:<8} | {ast['name']:<15} | {ast['remaining_val']:<15.0f} | {ast['status']:<20}")
+
+def add_asset():
+    print('\n========== Thêm tài sản mới ==========')
+    ast_id = input('Nhập mã TS: ')
+    name = input('Nhập tên tài sản: ')
+    user = input('Nhập người/phòng ban: ')
+    price = float(input('Nhập nguyên giá: '))
+    years_useful = int(input('Nhập số năm hữu ích: '))
+    years_depreciated = int(input('Nhập số năm đã khấu hao: '))
+    
+    if years_depreciated > years_useful:
+        years_depreciated = years_useful
+        
+    rem_val, status = calculate_asset_status(price, years_useful, years_depreciated)
+    
+    new_asset = {
+        'id': ast_id, 'name': name, 'user': user,
+        'price': price, 'years_useful': years_useful,
+        'years_depreciated': years_depreciated,
+        'remaining_val': rem_val, 'status': status
+    }
+    assets_list.append(new_asset)
+    print("=> Thêm thành công!")
+
+def main():
+    while True:
+        choice = input('''
+============ Quản lý tài sản ============
+1. Hiển thị danh sách
+2. Khai báo tài sản mới
+3. Thống kê trạng thái
+4. Thoát
+=========================================
+Nhập lựa chọn: ''')
+        
+        if choice == '1':
+            print_assets()
+        elif choice == '2':
+            add_asset()
+        elif choice == '4':
+            break
+
+main()
